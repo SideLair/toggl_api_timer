@@ -14,6 +14,8 @@ import argparse
 import requests
 import sys
 import os
+from dotenv import load_dotenv
+from pathlib import Path
 from datetime import datetime, timezone
 from base64 import b64encode
 
@@ -124,6 +126,8 @@ def main():
     print(f"Arguments: {args}")
 
     # Get API token from environment variable
+    env_path = Path(__file__).resolve().parent / ".env"
+    load_dotenv(env_path)
     api_token = os.getenv("TOGGL_API_TOKEN")
     if not api_token:
         print("Error: TOGGL_API_TOKEN environment variable not set")
