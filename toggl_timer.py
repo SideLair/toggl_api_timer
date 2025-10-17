@@ -121,6 +121,7 @@ def main():
     parser.add_argument("--action", "-a", choices=["start", "stop"], help="Action to perform")
     parser.add_argument("--workspace_id", "-wid", help="Toggl workspace ID")
     parser.add_argument("--description", "-d", default="", help="Time entry description (required for start)")
+    parser.add_argument("--ignore_stopped", "-ig", choices=["True", "False"], default="False", help="Suppres about not existing running timer")
     
     args = parser.parse_args()
     print(f"Arguments: {args}")
@@ -136,7 +137,7 @@ def main():
     # Validate required arguments
     if args.action == "start" and not args.description:
         print("Error: Description is required when starting a timer")
-        sys.exit(1)
+        sys.exit(2)
     
     # Initialize Toggl timer and perform the requested action
     toggl = TogglTimer(api_token)
@@ -145,6 +146,9 @@ def main():
         success = toggl.start_timer(args.workspace_id, args.description)
     else:
         success = toggl.stop_timer(args.workspace_id)
+
+    # Not running timer warning suppresion
+    success = success or (args.ignore_stopped == "True")
     
     # Exit with appropriate status code
     sys.exit(0 if success else 1)
